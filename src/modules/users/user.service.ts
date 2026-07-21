@@ -23,17 +23,22 @@ const registerUserIntoDB= async(payload:RegisterUserPayload)=>{
         data:{
             name,
             email,
-            password:hashedPassword
+            password:hashedPassword,
+            profile:{
+                create:{
+                    profilePhoto
+                }
+            }
         }
     });
 
     // create profile
-    const profile=await prisma.profile.create({
-        data:{
-            userId: createdUser.id,
-            profilePhoto
-        }
-    })
+    // const profile=await prisma.profile.create({
+    //     data:{
+    //         userId: createdUser.id,
+    //         profilePhoto
+    //     }
+    // })
 
 
     const user=await prisma.user.findUnique({
