@@ -1,13 +1,9 @@
-
 import express, { Application, Request, Response } from "express";
 import cors from "cors";
 import config from "./config";
 import cookieParser from "cookie-parser";
-// import { prisma } from "./lib/prisma";
-import httpsStatus from "http-status";
-import { prisma } from "./lib/prisma";
-import bcrypt from "bcryptjs";
 import { userRouter } from "./modules/users/user.route";
+import { authRoutes } from "./modules/auth/auth.route";
 
 
 const app: Application=express();
@@ -30,7 +26,8 @@ app.get('/',  (req:Request,res:Response)=>{
 
 // create user api
 // app.post()
-app.use("/api/users",userRouter)
+app.use("/api/users",userRouter);
+app.use("/api/auth", authRoutes);
 
 
 

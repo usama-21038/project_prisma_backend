@@ -10,7 +10,8 @@ import bcrypt from 'bcryptjs';
 import { userService } from './user.service';
 import { catchAsync } from '../../utils/catchAsync';
 import { sendResponse } from '../../utils/sendResponse';
-
+import jwt from "jsonwebtoken"
+import { jwtUtils } from '../../utils/jwt';
 
 
 
@@ -55,7 +56,7 @@ const  registerUser=catchAsync(async(req:Request,res:Response,next:NextFunction)
     //     statusCode:httpsStatus.CREATED,
     //     message:"User registered successfully!",
     //     data:{
-    //         user
+    //           user
     //     }
     // });
     sendResponse(res, {
@@ -66,6 +67,49 @@ const  registerUser=catchAsync(async(req:Request,res:Response,next:NextFunction)
     })
 })
 
+
+const getMyProfile=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
+
+
+
+
+
+// cookies ta pai ki na saita auge check korbo tarpor ta verify korbo
+    // const {accessToken}=req.cookies;
+    console.log(req.user,"User request");
+
+//    const verifiedToken=jwtUtils.verifyToken(accessToken, config.jwt_access_secret);
+   
+//    if(typeof verifiedToken === "string"){
+//     throw new Error(verifiedToken);
+//    }
+
+   const profile=await userService.getMyProfileFromDB(req.user?.id as string);
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpsStatus.OK,
+        message: "Profile retrieved successfully!",
+        data: { profile }
+    });
+})
+
+const updateMyProfile=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
+    const userId=req.user?.id as string;
+    const payload=req.body;
+
+    const updatedProfile=await userService.updateMyProfileInDB(userId,payload);
+    sendResponse(res, {
+        success: true,
+        statusCode: httpsStatus.OK,
+        message: "Profile updated successfully!",
+        data: { profile: updatedProfile }
+    });
+})
+
+
 export const userController={
-    registerUser
+    registerUser,
+    getMyProfile,
+    updateMyProfile
 }
