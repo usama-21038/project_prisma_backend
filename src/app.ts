@@ -4,6 +4,8 @@ import config from "./config";
 import cookieParser from "cookie-parser";
 import { userRouter } from "./modules/users/user.route";
 import { authRoutes } from "./modules/auth/auth.route";
+import { postsRouter } from "./modules/post/post.route";
+import { commentRouter } from "./modules/comment/comment.route";
 
 
 const app: Application=express();
@@ -28,6 +30,8 @@ app.get('/',  (req:Request,res:Response)=>{
 // app.post()
 app.use("/api/users",userRouter);
 app.use("/api/auth", authRoutes);
+app.use("/api/posts", postsRouter);
+app.use("/api/comments", commentRouter);
 
 
 
