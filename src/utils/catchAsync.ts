@@ -8,12 +8,29 @@ export const catchAsync=(fn:Function)=>{
             await fn(req,res,next)
         } catch (error) {
             console.log(error);
-    res.status(httpsStatus.INTERNAL_SERVER_ERROR).json({
-        success: false,
-        statusCode: httpsStatus.INTERNAL_SERVER_ERROR,
-        message: "Failed to register user!",
-        error:(error as Error).message
-    });
+            const errorMessage = (error as Error).message || "Something went wrong";
+            const normalizedMessage = errorMessage.toLowerCase();
+
+            let statusCode: number = httpsStatus.INTERNAL_SERVER_ERROR;
+            let message = "Request failed";
+
+            if (normalizedMessage.includes("forbidden") || normalizedMessage.includes("permission")) {
+                statusCode = httpsStatus.FORBIDDEN;
+                message = "Forbidden";
+            } else if (normalizedMessage.includes("not logged in") || normalizedMessage.includes("jwt") || normalizedMessage.includes("token")) {
+                statusCode = httpsStatus.UNAUTHORIZED;
+                message = "Unauthorized";
+            } else if (normalizedMessage.includes("not found")) {
+                statusCode = httpsStatus.NOT_FOUND;
+                message = "Not Found";
+            }
+
+            res.status(statusCode).json({
+                success: false,
+                statusCode,
+                message,
+                error: errorMessage
+            });
         }
     }
 }

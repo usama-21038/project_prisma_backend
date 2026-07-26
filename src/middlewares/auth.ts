@@ -24,24 +24,31 @@ declare global{
 // auth()=>...requiredRole=>[Role.ADMIN, Role.USER, Role.AUTHOR]
 export const auth=(...requiredRoles:Role[])=>{
     return catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
-        const token=req.cookies.accessToken? 
-        req.cookies.accessToken
-        :
-        req.headers.authorization?.startsWith("Bearer ")?
-        req.headers.authorization?.split(" ")[1]
-        :req.headers.authorization;
+        const cookieToken = req.cookies.accessToken;
+        const headerToken = req.headers.authorization?.startsWith("Bearer ")
+            ? req.headers.authorization.split(" ")[1]
+            : req.headers.authorization;
+
+        const token = cookieToken?.startsWith("Bearer ")
+            ? cookieToken.split(" ")[1]
+            : cookieToken || headerToken;
 
         if(!token){
             throw new Error("You are not logged in. Please log in to acess this resource.");
         }
-         const verifiedToken=jwtUtils.verifyToken(token, config.jwt_access_secret);
-  
-       if(requiredRoles.length && !verifiedToken.success){
+                 const verifiedToken=jwtUtils.verifyToken(token, config.jwt_access_secret);
+
+             if(!verifiedToken.success){
             throw new Error(verifiedToken.error);
        }
-       const {email,name,id,role}=verifiedToken.data as JwtPayload;
+             const {email,name,id,role}=verifiedToken.data as JwtPayload;
 
-        if(!requiredRoles.includes(role)){
+                const normalizedRole = typeof role === "string" ? role.toUpperCase() : role;
+                const normalizedRequiredRoles = requiredRoles.map((requiredRole) =>
+                        typeof requiredRole === "string" ? requiredRole.toUpperCase() : requiredRole
+                );
+
+                if(requiredRoles.length && !normalizedRequiredRoles.includes(normalizedRole)){
             throw new Error("Forbidden. You don't have permission to access this resource.")
          }
 
@@ -50,7 +57,7 @@ export const auth=(...requiredRoles:Role[])=>{
                 id,
                 email,
                 name,
-                role
+                role: normalizedRole as Role
             }
          });
          if(!user){
@@ -63,7 +70,7 @@ export const auth=(...requiredRoles:Role[])=>{
             email,
             name,
             id,
-            role
+                role: normalizedRole as Role
          }
          next();
 

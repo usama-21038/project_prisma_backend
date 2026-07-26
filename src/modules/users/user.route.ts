@@ -55,11 +55,10 @@ router.get("/me",
 //     next();
    
 // },
+auth(Role.ADMIN,Role.USER,Role.AUTHOR),
 userController.getMyProfile);
 
 
 router.put("/my-profile",auth(Role.ADMIN,Role.USER,Role.AUTHOR),userController.updateMyProfile)
-
-auth(Role.ADMIN,Role.USER,Role.AUTHOR)
 
 export const userRouter=router

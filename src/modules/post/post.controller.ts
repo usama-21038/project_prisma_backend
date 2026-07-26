@@ -31,16 +31,12 @@ const getAllPosts=catchAsync(async(req:Request,res:Response,next:NextFunction)=>
     })
 })
 const getPostStats=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
-    const postId=req.params.postId;
-    if(!postId){
-        throw new Error("Post id required in params.")
-    }
-    const post=await postService.getPostById(postId as string);
-     sendResponse(res,{
+   const result=await postService.getPostStats();
+   sendResponse(res,{
         success:true,
         statusCode:httpStatus.OK,
-        message:"Posts retrieved successfully",
-        data:post
+        message:"Post stats retrieved successfully",
+        data:result
     })
 })
 const getMyPosts=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
@@ -53,9 +49,20 @@ const getMyPosts=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
         data:posts
     })
 })
-const getPostById=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
+const getPostById = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { postId } = req.params;
 
-})
+    const result = await postService.getPostById(postId as string);
+
+    res.status(httpStatus.OK).json({
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Post retrieved successfully",
+      data: result,
+    });
+  }
+);
 
 const updatePost=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
     const userId= req.user?.id;
