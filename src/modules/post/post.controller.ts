@@ -22,7 +22,11 @@ const createNewPost=catchAsync(async(req:Request,res:Response,next:NextFunction)
 })
 
 const getAllPosts=catchAsync(async(req:Request,res:Response,next:NextFunction)=>{
-    const posts=await postService.getAllPosts();
+
+     const query=req.query;
+    // console.log(query);
+
+    const posts=await postService.getAllPosts(query);
     sendResponse(res,{
         success:true,
         statusCode:httpStatus.OK,
