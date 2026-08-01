@@ -6,6 +6,7 @@ export interface IcreatePostPayload{
     content: string;
     thumbnail ?:string;
     isFeafured ?:boolean;
+    isPremium?:boolean;
     status ?: PostStatus;
     tags : string[];
 

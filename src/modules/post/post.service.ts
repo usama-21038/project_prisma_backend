@@ -4,6 +4,21 @@ import { IcreatePostPayload, IPostQuery, IUpdatePostPayload } from "./post.inter
 import { PostWhereInput } from '../../../generated/prisma/models';
 
 const createpost = async (payload: IcreatePostPayload, userId: string) => {
+   const user=await prisma.user.findUniqueOrThrow({
+    where:{
+        id:userId
+    },
+    include:{
+        subscription:true
+    }
+   })
+
+   if(payload.isPremium && user.subscription?.status!=="ACTIVE"){
+
+    throw new Error("You are not a premium user. So You cannot create a premium post.");
+
+   }
+
     const result = await prisma.post.create({
         data: {
             ...payload,
@@ -77,6 +92,10 @@ const getAllPosts = async (query: IPostQuery) => {
             status: query.status as PostStatus
         })
     }
+
+    andConditions.push({
+        isPremium:false
+    })
 
     const posts = await prisma.post.findMany(
         {  
@@ -237,7 +256,20 @@ const getAllPosts = async (query: IPostQuery) => {
             }
         }
     );
-    return posts;
+    const totalPostCount=await prisma.post.count({
+        where:{
+            AND:andConditions
+        }
+    })
+    return {
+        data:posts,
+        meta:{
+            page:page,
+            limit:limit,
+            total:totalPostCount,
+            totalPages:Math.ceil(totalPostCount/limit)
+        }
+    };
 }
 const getPostById = async (postId: string) => {
     const transactionResult = await prisma.$transaction(
@@ -246,6 +278,7 @@ const getPostById = async (postId: string) => {
             await tx.post.update({
                 where: {
                     id: postId,
+                   
                 },
                 data: {
                     views: {
@@ -258,6 +291,7 @@ const getPostById = async (postId: string) => {
             const post = await tx.post.findFirstOrThrow({
                 where: {
                     id: postId,
+                     isPremium:false
                 },
                 include: {
                     author: {
